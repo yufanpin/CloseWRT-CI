@@ -1,0 +1,59 @@
+# SPDX-License-Identifier: MIT
+# BPI R3 mini (MT7986 / eMMC) 专用编译入口
+name: CWRT-BPI-R3MINI
+
+on:
+  workflow_dispatch:
+    inputs:
+      HOSTNAME:
+        description: '主机名'
+        default: 'HOMR'
+        required: true
+        type: string
+      LAN_IP:
+        description: 'LAN IP'
+        default: '192.168.100.1'
+        required: true
+        type: string
+      WIFI_SSID:
+        description: 'WiFi 名称'
+        default: 'R3MINI'
+        required: true
+        type: string
+      WIFI_PASSWORD:
+        description: 'WiFi 密码'
+        default: '@1234567890'
+        required: true
+        type: string
+      PACKAGE:
+        description: '手动调整插件包，多个请用\n符号隔开。'
+        required: false
+        type: string
+      TEST:
+        description: '仅输出配置文件，不编译固件。'
+        default: true
+        required: false
+        type: boolean
+
+env:
+  GITHUB_TOKEN: ${{secrets.GITHUB_TOKEN}}
+
+permissions: write-all
+
+jobs:
+  config:
+    name: BPI-R3MINI
+    uses: ./.github/workflows/WRT-CORE.yml
+    with:
+      WRT_CONFIG: BPI-R3MINI
+      WRT_THEME: vantage
+      WRT_NAME: ${{ inputs.HOSTNAME }}
+      WRT_SSID: ${{ inputs.WIFI_SSID }}
+      WRT_WORD: ${{ inputs.WIFI_PASSWORD }}
+      WRT_IP: ${{ inputs.LAN_IP }}
+      WRT_PW: 无
+      WRT_REPO: https://github.com/chasey-dev/immortalwrt-mt798x-rebase.git
+      WRT_BRANCH: 25.12
+      WRT_SOURCE: chasey-dev/immortalwrt-mt798x-rebase
+      WRT_PACKAGE: ${{ inputs.PACKAGE }}
+      WRT_TEST: ${{ inputs.TEST }}

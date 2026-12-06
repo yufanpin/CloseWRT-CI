@@ -1,0 +1,3 @@
+# BPI R3 mini 覆盖配置（在 Config/GENERAL.txt 之后追加）
+# GENERAL 默认关闭 initramfs，但 BPI R3 mini 需要 recovery initramfs。
+CONFIG_TARGET_ROOTFS_INITRAMFS=y

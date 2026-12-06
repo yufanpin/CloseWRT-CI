@@ -16,6 +16,7 @@ on:
         options:
           - MT7981
           - MT7986
+          - BPI-R3MINI
           - TEST
       SOURCE:
         default: 'Yuzhii0718/immortalwrt-mt798x-6.6-padavanonly'

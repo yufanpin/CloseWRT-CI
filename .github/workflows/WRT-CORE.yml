@@ -147,6 +147,21 @@ jobs:
             mv -- "$PROJECT_MIRRORS_FILE.tmp" "$PROJECT_MIRRORS_FILE"
           fi
 
+      - name: Add Custom Feeds
+        if: inputs.WRT_CONFIG == 'BPI-R3MINI'
+        run: |
+          cd ./wrt/
+
+          add_feed() {
+            local line="$1"
+            local name="$2"
+            grep -q "^src-git $name " feeds.conf.default || echo "$line" >> feeds.conf.default
+          }
+          add_feed "src-git honk https://github.com/kenzok8/openwrt-honk" "honk"
+          add_feed "src-git small https://github.com/kenzok8/small" "small"
+          add_feed "src-git qmodem https://github.com/FUjr/QModem" "qmodem"
+          cat feeds.conf.default
+
       - name: Check Scripts
         run: |
           find ./ -maxdepth 3 -type f -iregex ".*\(txt\|sh\)$" -exec dos2unix {} \; -exec chmod +x {} \;
@@ -180,6 +195,50 @@ jobs:
           ./scripts/feeds update -a
           ./scripts/feeds install -a
 
+      - name: Patch Kernel Config for Honk
+        if: inputs.WRT_CONFIG == 'BPI-R3MINI'
+        run: |
+          cd ./wrt/
+
+          KCFG="target/linux/mediatek/filogic/config-6.12"
+          if [ ! -f "$KCFG" ]; then
+            echo "kernel config not found: $KCFG" >&2
+            exit 1
+          fi
+
+          set_opt() {
+            local key="$1"
+            local val="$2"
+            if grep -q "^$key=" "$KCFG"; then
+              sed -i "s/^$key=.*/$key=$val/" "$KCFG"
+            elif grep -q "^# $key is not set$" "$KCFG"; then
+              sed -i "s/^# $key is not set$/$key=$val/" "$KCFG"
+            else
+              echo "$key=$val" >> "$KCFG"
+            fi
+          }
+
+          set_opt CONFIG_DEBUG_INFO y
+          set_opt CONFIG_DEBUG_INFO_BTF y
+          set_opt CONFIG_FTRACE y
+          set_opt CONFIG_FUNCTION_TRACER y
+          set_opt CONFIG_DYNAMIC_FTRACE y
+          set_opt CONFIG_BPF y
+          set_opt CONFIG_BPF_SYSCALL y
+          set_opt CONFIG_BPF_JIT y
+          set_opt CONFIG_CGROUP_BPF y
+          set_opt CONFIG_NET_SCHED y
+          set_opt CONFIG_NET_CLS_ACT y
+          set_opt CONFIG_NET_XGRESS y
+          set_opt CONFIG_NET_NS y
+          set_opt CONFIG_NF_TABLES y
+          set_opt CONFIG_NF_TABLES_INET y
+          set_opt CONFIG_NFT_CT y
+          set_opt CONFIG_NFT_QUEUE y
+          set_opt CONFIG_NETFILTER_NETLINK_QUEUE y
+
+          grep -E "CONFIG_(DEBUG_INFO_BTF|FUNCTION_TRACER|NET_CLS_ACT|NF_TABLES|NFT_QUEUE|CGROUP_BPF)" "$KCFG"
+
       - name: Custom Packages
         run: |
           cd ./wrt/
@@ -196,6 +255,9 @@ jobs:
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt >> .config
           else
             cat $GITHUB_WORKSPACE/Config/$WRT_CONFIG.txt $GITHUB_WORKSPACE/Config/GENERAL.txt >> .config
+            if [ -f "$GITHUB_WORKSPACE/Config/OVERRIDE-$WRT_CONFIG.txt" ]; then
+              cat "$GITHUB_WORKSPACE/Config/OVERRIDE-$WRT_CONFIG.txt" >> .config
+            fi
           fi
 
           $GITHUB_WORKSPACE/Scripts/Settings.sh

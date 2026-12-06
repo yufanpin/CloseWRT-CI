@@ -46,6 +46,25 @@ Scripts——自定义脚本
 
 Config——自定义配置
 
+# BPI R3 mini 专用编译
+
+工作流：`CWRT-BPI-R3MINI`
+
+- 源码：`chasey-dev/immortalwrt-mt798x-rebase@25.12`（内核 6.12）
+- 设备：`bananapi_bpi-r3-mini`，eMMC 固件
+- Wi-Fi：MTK SDK 闭源 `kmod-mt_wifi`（沿用 `Config/GENERAL.txt`）
+- 主机名：`HOMR`
+- LAN IP：`192.168.100.1`
+- WiFi 名称：`R3MINI`
+- WiFi 密码：`@1234567890`
+- 已移除：`luci-app-homeproxy`
+- 已加入：`honk` + `luci-app-honk`
+- 5G：QMI/MBIM/ModemManager/UQMI/UMBIM + `luci-app-qmodem-next`
+- 新增 feeds：`honk`、`small`、`qmodem`
+- honk 内核选项通过 CI 自动写入 `target/linux/mediatek/filogic/config-6.12`
+
+首次使用建议先以 `TEST=true` 运行，只输出 `.config` 检查包选择；确认后再取消 TEST 进行完整编译。
+
 ## Star History
 
 <a href="https://www.star-history.com/?repos=vikingyfy%2Fclosewrt-ci&type=date&legend=top-left">
